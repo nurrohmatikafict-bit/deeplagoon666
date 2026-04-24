@@ -1,0 +1,2137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DeepLagoon — Jelajahi Kedalaman Samudra</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ocean-deep: #020b18;
+    --ocean-dark: #041e35;
+    --ocean-mid: #06325a;
+    --ocean-blue: #0a5f8a;
+    --ocean-teal: #0d9bb5;
+    --ocean-cyan: #1de0f0;
+    --ocean-light: #82e8f5;
+    --ocean-foam: #d0f7fc;
+    --sand: #e8d5a3;
+    --coral: #ff6b6b;
+    --coral-dark: #c94040;
+    --biolum: #00fff7;
+    --gold: #ffd700;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--ocean-deep);
+    color: var(--ocean-foam);
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--ocean-cyan);
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, background 0.2s;
+    box-shadow: 0 0 20px var(--ocean-cyan), 0 0 40px var(--ocean-teal);
+    mix-blend-mode: screen;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1.5px solid rgba(29,224,240,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, border-color 0.3s;
+  }
+  body:has(a:hover) .cursor { width: 30px; height: 30px; background: var(--coral); }
+  body:has(a:hover) .cursor-ring { width: 60px; height: 60px; border-color: var(--coral); }
+
+  /* BUBBLES BACKGROUND */
+  .bubble-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .bubble {
+    position: absolute;
+    bottom: -80px;
+    border-radius: 50%;
+    background: rgba(29,224,240,0.08);
+    border: 1px solid rgba(29,224,240,0.15);
+    animation: floatBubble linear infinite;
+  }
+  @keyframes floatBubble {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.5; }
+    100% { transform: translateY(-110vh) translateX(var(--drift)) scale(var(--final-scale)); opacity: 0; }
+  }
+
+  /* HERO SECTION */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  /* OCEAN VIDEO / ANIMATED BG */
+  .ocean-bg {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+      #020b18 0%,
+      #041e35 20%,
+      #06325a 50%,
+      #0a5f8a 80%,
+      #0d9bb5 100%
+    );
+    z-index: 0;
+  }
+
+  /* WATER SURFACE ANIMATION */
+  .water-surface {
+    position: absolute;
+    top: 0; left: -50%;
+    width: 200%;
+    height: 120px;
+    background: linear-gradient(180deg,
+      rgba(10,95,138,0.9) 0%,
+      rgba(13,155,181,0.6) 40%,
+      transparent 100%
+    );
+    animation: waveSurface 8s ease-in-out infinite;
+    border-radius: 0 0 60% 60%;
+  }
+  .water-surface-2 {
+    animation-delay: -4s;
+    opacity: 0.6;
+  }
+  @keyframes waveSurface {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(15px) scaleY(1.1); }
+  }
+
+  /* SVG WAVES */
+  .wave-svg {
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%;
+    z-index: 2;
+  }
+
+  /* LIGHT RAYS */
+  .light-rays {
+    position: absolute;
+    inset: 0;
+    background: 
+      radial-gradient(ellipse 40% 80% at 30% -10%, rgba(29,224,240,0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 60% at 70% -5%, rgba(10,95,138,0.2) 0%, transparent 50%),
+      radial-gradient(ellipse 20% 40% at 50% -2%, rgba(0,255,247,0.08) 0%, transparent 40%);
+    animation: lightShift 10s ease-in-out infinite alternate;
+    z-index: 1;
+  }
+  @keyframes lightShift {
+    0% { transform: skewX(-3deg) translateX(-20px); }
+    100% { transform: skewX(3deg) translateX(20px); }
+  }
+
+  /* HERO CONTENT */
+  .hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    max-width: 800px;
+    padding: 2rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--ocean-cyan);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.3s forwards;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 8vw, 7rem);
+    line-height: 1.05;
+    font-weight: 900;
+    color: white;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.5s forwards;
+    text-shadow: 0 0 80px rgba(29,224,240,0.3);
+  }
+
+  .hero-title span {
+    color: var(--ocean-cyan);
+    font-style: italic;
+    display: inline-block;
+    animation: titleGlow 3s ease-in-out infinite alternate;
+  }
+  @keyframes titleGlow {
+    from { text-shadow: 0 0 30px var(--ocean-cyan); }
+    to { text-shadow: 0 0 80px var(--ocean-cyan), 0 0 120px var(--ocean-teal); }
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: rgba(208,247,252,0.75);
+    line-height: 1.8;
+    margin: 1.5rem 0 2.5rem;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.7s forwards;
+  }
+
+  .hero-cta {
+    display: inline-flex;
+    gap: 1rem;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 0.9s forwards;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-primary {
+    padding: 0.9rem 2.5rem;
+    background: var(--ocean-cyan);
+    color: var(--ocean-deep);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.95rem;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s, box-shadow 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(45deg, var(--ocean-light), var(--ocean-cyan));
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 20px 60px rgba(29,224,240,0.4); }
+  .btn-primary:hover::before { opacity: 1; }
+
+  .btn-outline {
+    padding: 0.9rem 2.5rem;
+    background: transparent;
+    color: var(--ocean-foam);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    font-size: 0.95rem;
+    border: 1.5px solid rgba(208,247,252,0.4);
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-outline:hover {
+    border-color: var(--ocean-cyan);
+    color: var(--ocean-cyan);
+    box-shadow: 0 0 30px rgba(29,224,240,0.2);
+  }
+
+  /* SCROLL INDICATOR */
+  .scroll-indicator {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    opacity: 0;
+    animation: fadeIn 1s ease 2s forwards;
+  }
+  .scroll-indicator span {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: rgba(29,224,240,0.6);
+  }
+  .scroll-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--ocean-cyan);
+    animation: scrollBounce 1.5s ease-in-out infinite;
+  }
+  @keyframes scrollBounce {
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(10px); opacity: 0.3; }
+  }
+
+  /* 3D FISH SCHOOL */
+  .fish-3d-scene {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    perspective: 1000px;
+    pointer-events: none;
+  }
+  .fish-3d {
+    position: absolute;
+    transform-style: preserve-3d;
+    animation: swim3D linear infinite;
+  }
+  .fish-body {
+    width: 40px; height: 16px;
+    background: linear-gradient(135deg, var(--ocean-light), var(--ocean-cyan));
+    border-radius: 50% 80% 80% 50%;
+    position: relative;
+    box-shadow: 0 0 15px rgba(29,224,240,0.5);
+  }
+  .fish-body::after {
+    content: '';
+    position: absolute;
+    right: -12px; top: 50%;
+    transform: translateY(-50%);
+    border-left: 14px solid var(--ocean-teal);
+    border-top: 8px solid transparent;
+    border-bottom: 8px solid transparent;
+  }
+  .fish-body::before {
+    content: '';
+    position: absolute;
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--ocean-deep);
+    top: 4px; left: 8px;
+    box-shadow: 0 0 0 2px var(--ocean-foam);
+  }
+  @keyframes swim3D {
+    0% { transform: translate3d(-200px, 0, 0) rotateY(0deg); opacity: 0; }
+    5% { opacity: 1; }
+    95% { opacity: 1; }
+    100% { transform: translate3d(calc(100vw + 200px), var(--yDrift), var(--zDrift)) rotateY(10deg); opacity: 0; }
+  }
+
+  /* JELLYFISH */
+  .jelly {
+    position: absolute;
+    z-index: 5;
+    pointer-events: none;
+    animation: jellyFloat ease-in-out infinite;
+  }
+  .jelly-bell {
+    width: 60px; height: 40px;
+    border-radius: 50% 50% 20% 20%;
+    background: radial-gradient(circle at 40% 30%, rgba(147,51,234,0.5), rgba(13,155,181,0.3));
+    border: 1px solid rgba(147,51,234,0.4);
+    box-shadow: 0 0 20px rgba(147,51,234,0.3), inset 0 5px 15px rgba(255,255,255,0.1);
+    animation: jellyPulse 2s ease-in-out infinite;
+  }
+  .jelly-tentacle {
+    width: 1px;
+    background: linear-gradient(transparent, rgba(147,51,234,0.5));
+    animation: tentacleWave 2s ease-in-out infinite;
+    transform-origin: top center;
+    position: absolute;
+    bottom: -40px;
+  }
+  @keyframes jellyPulse {
+    0%, 100% { transform: scaleY(1); }
+    50% { transform: scaleY(0.85); }
+  }
+  @keyframes jellyFloat {
+    0%, 100% { transform: translateY(0) translateX(0); }
+    25% { transform: translateY(-20px) translateX(10px); }
+    75% { transform: translateY(10px) translateX(-10px); }
+  }
+  @keyframes tentacleWave {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    backdrop-filter: blur(0px);
+    transition: all 0.5s;
+  }
+  nav.scrolled {
+    background: rgba(2,11,24,0.85);
+    backdrop-filter: blur(20px);
+    padding: 1rem 3rem;
+    border-bottom: 1px solid rgba(29,224,240,0.1);
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: white;
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--ocean-cyan); }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    color: rgba(208,247,252,0.7);
+    text-decoration: none;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--ocean-cyan); }
+  .nav-cta {
+    padding: 0.6rem 1.5rem;
+    background: rgba(29,224,240,0.1);
+    border: 1px solid rgba(29,224,240,0.3);
+    border-radius: 50px;
+    color: var(--ocean-cyan);
+    font-size: 0.85rem;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+  }
+  .nav-cta:hover { background: var(--ocean-cyan); color: var(--ocean-deep); }
+
+  /* SECTION COMMON */
+  section { position: relative; z-index: 1; }
+  .section-eyebrow {
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--ocean-cyan);
+    display: block;
+    margin-bottom: 1rem;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    color: white;
+  }
+
+  /* STATS SECTION */
+  .stats-section {
+    padding: 6rem 2rem;
+    background: linear-gradient(180deg, var(--ocean-deep), var(--ocean-dark));
+    position: relative;
+    overflow: hidden;
+  }
+  .stats-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 2rem;
+  }
+  .stat-card {
+    text-align: center;
+    padding: 2.5rem 1.5rem;
+    background: rgba(10,95,138,0.12);
+    border: 1px solid rgba(29,224,240,0.12);
+    border-radius: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.4s, border-color 0.4s;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--ocean-cyan), transparent);
+  }
+  .stat-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(29,224,240,0.3);
+  }
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--ocean-cyan);
+    line-height: 1;
+    display: block;
+  }
+  .stat-label {
+    font-size: 0.85rem;
+    color: rgba(208,247,252,0.6);
+    margin-top: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  /* SPECIES EXPLORER */
+  .explorer-section {
+    padding: 8rem 2rem;
+    background: linear-gradient(180deg, var(--ocean-dark), var(--ocean-mid));
+    position: relative;
+    overflow: hidden;
+  }
+  .explorer-header {
+    max-width: 1100px;
+    margin: 0 auto 4rem;
+  }
+  .species-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .species-card {
+    background: rgba(2,11,24,0.5);
+    border: 1px solid rgba(29,224,240,0.1);
+    border-radius: 24px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+    position: relative;
+  }
+  .species-card:hover {
+    transform: translateY(-10px);
+    border-color: rgba(29,224,240,0.4);
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4), 0 0 40px rgba(29,224,240,0.1);
+  }
+  .species-visual {
+    height: 200px;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .species-emoji {
+    font-size: 6rem;
+    filter: drop-shadow(0 0 20px rgba(29,224,240,0.5));
+    animation: fishIdle 3s ease-in-out infinite;
+    transition: transform 0.3s;
+  }
+  .species-card:hover .species-emoji {
+    transform: scale(1.2) translateX(10px);
+    animation-play-state: paused;
+  }
+  @keyframes fishIdle {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-8px) rotate(2deg); }
+    66% { transform: translateY(5px) rotate(-1deg); }
+  }
+  .species-bg {
+    position: absolute;
+    inset: 0;
+    opacity: 0.4;
+    transition: opacity 0.4s;
+  }
+  .species-card:hover .species-bg { opacity: 0.7; }
+  .species-info {
+    padding: 1.5rem;
+  }
+  .species-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 0.3rem;
+  }
+  .species-latin {
+    font-size: 0.8rem;
+    color: var(--ocean-cyan);
+    font-style: italic;
+    margin-bottom: 0.8rem;
+  }
+  .species-desc {
+    font-size: 0.85rem;
+    color: rgba(208,247,252,0.6);
+    line-height: 1.7;
+  }
+  .species-depth {
+    margin-top: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: rgba(29,224,240,0.7);
+  }
+  .depth-bar {
+    flex: 1;
+    height: 3px;
+    background: rgba(29,224,240,0.15);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .depth-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ocean-cyan), var(--ocean-teal));
+    border-radius: 2px;
+    transition: width 1s ease;
+  }
+  .species-badge {
+    position: absolute;
+    top: 1rem; right: 1rem;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+  }
+  .badge-rare { background: rgba(255,107,107,0.2); color: var(--coral); border: 1px solid rgba(255,107,107,0.3); }
+  .badge-common { background: rgba(29,224,240,0.15); color: var(--ocean-cyan); border: 1px solid rgba(29,224,240,0.2); }
+  .badge-endangered { background: rgba(255,215,0,0.15); color: var(--gold); border: 1px solid rgba(255,215,0,0.25); }
+
+  /* DIVE DEPTH INTERACTIVE */
+  .depth-section {
+    padding: 8rem 2rem;
+    background: linear-gradient(180deg, var(--ocean-mid), var(--ocean-dark));
+    position: relative;
+    overflow: hidden;
+  }
+  .depth-wrapper {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5rem;
+    align-items: center;
+  }
+  .depth-controls h2 { margin-bottom: 1rem; }
+  .depth-controls p {
+    color: rgba(208,247,252,0.6);
+    line-height: 1.8;
+    margin-bottom: 2.5rem;
+    font-size: 0.95rem;
+  }
+  .depth-slider-wrap {
+    margin-bottom: 1.5rem;
+  }
+  .depth-slider-wrap label {
+    display: block;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ocean-cyan);
+    margin-bottom: 0.7rem;
+  }
+  input[type=range] {
+    width: 100%;
+    height: 4px;
+    background: rgba(29,224,240,0.2);
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--ocean-cyan);
+    box-shadow: 0 0 20px rgba(29,224,240,0.6);
+    transition: box-shadow 0.3s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { box-shadow: 0 0 40px rgba(29,224,240,0.9); }
+  .depth-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--ocean-cyan);
+    margin-top: 0.3rem;
+    display: block;
+  }
+  .depth-ocean-visual {
+    position: relative;
+    height: 500px;
+    background: linear-gradient(180deg,
+      #0d9bb5 0%,
+      #0a5f8a 20%,
+      #06325a 50%,
+      #041e35 75%,
+      #020b18 100%
+    );
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(29,224,240,0.2);
+  }
+  .depth-level-marker {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: rgba(29,224,240,0.4);
+    display: flex;
+    align-items: center;
+    padding-left: 1rem;
+    font-size: 0.7rem;
+    color: rgba(208,247,252,0.6);
+    letter-spacing: 0.1em;
+    transition: all 0.5s;
+  }
+  .depth-pointer {
+    position: absolute;
+    left: 0; right: 0;
+    height: 2px;
+    background: var(--ocean-cyan);
+    box-shadow: 0 0 20px var(--ocean-cyan);
+    transition: top 0.5s ease;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 0.8rem;
+    z-index: 5;
+  }
+  .depth-pointer::before {
+    content: '◄';
+    font-size: 0.8rem;
+    color: var(--ocean-cyan);
+  }
+  .ocean-creature {
+    position: absolute;
+    font-size: 2rem;
+    animation: creatureFloat ease-in-out infinite;
+    filter: drop-shadow(0 0 8px rgba(29,224,240,0.4));
+    transition: all 0.5s ease;
+  }
+  @keyframes creatureFloat {
+    0%, 100% { transform: translateX(0) translateY(0); }
+    50% { transform: translateX(15px) translateY(-10px); }
+  }
+
+  /* GAMIFICATION */
+  .game-section {
+    padding: 8rem 2rem;
+    background: linear-gradient(180deg, var(--ocean-dark), #020c1a);
+    position: relative;
+    overflow: hidden;
+  }
+  .game-header {
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto 4rem;
+  }
+  .game-wrapper {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .quiz-card {
+    background: rgba(10,95,138,0.12);
+    border: 1px solid rgba(29,224,240,0.15);
+    border-radius: 28px;
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .quiz-card::before {
+    content: '';
+    position: absolute;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%),
+      rgba(29,224,240,0.05) 0%, transparent 60%);
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .quiz-progress {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .quiz-progress-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(29,224,240,0.15);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--ocean-teal), var(--ocean-cyan));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  .quiz-score {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.85rem;
+    color: var(--ocean-cyan);
+  }
+  .quiz-q {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    color: white;
+    margin-bottom: 2rem;
+    line-height: 1.4;
+  }
+  .quiz-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  .quiz-opt {
+    padding: 1rem 1.2rem;
+    background: rgba(29,224,240,0.06);
+    border: 1px solid rgba(29,224,240,0.15);
+    border-radius: 14px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: rgba(208,247,252,0.85);
+    text-align: left;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover {
+    background: rgba(29,224,240,0.12);
+    border-color: rgba(29,224,240,0.4);
+    color: white;
+    transform: translateY(-2px);
+  }
+  .quiz-opt.correct { background: rgba(29,224,240,0.2); border-color: var(--ocean-cyan); color: white; }
+  .quiz-opt.wrong { background: rgba(255,107,107,0.15); border-color: var(--coral); color: white; }
+  .quiz-opt.disabled { pointer-events: none; opacity: 0.5; }
+  .quiz-feedback {
+    text-align: center;
+    padding: 1rem;
+    border-radius: 12px;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.good { background: rgba(29,224,240,0.1); color: var(--ocean-cyan); }
+  .quiz-feedback.bad { background: rgba(255,107,107,0.1); color: var(--coral); }
+  .quiz-next {
+    display: block;
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--ocean-teal), var(--ocean-cyan));
+    border: none;
+    border-radius: 14px;
+    color: var(--ocean-deep);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: none;
+  }
+  .quiz-next.show { display: block; }
+  .quiz-next:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(29,224,240,0.3); }
+  .achievement {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: rgba(29,224,240,0.08);
+    border: 1px solid rgba(29,224,240,0.15);
+    border-radius: 14px;
+    margin-top: 1.5rem;
+  }
+  .achievement-icon { font-size: 2rem; }
+  .achievement-info span {
+    display: block;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.2rem;
+  }
+  .achievement-info strong {
+    font-size: 0.95rem;
+    color: white;
+  }
+
+  /* BIOLUMINESCENCE SECTION */
+  .biolum-section {
+    padding: 8rem 2rem;
+    background: #020b18;
+    position: relative;
+    overflow: hidden;
+  }
+  .biolum-title-wrap {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+  .biolum-grid {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+  }
+  .biolum-card {
+    padding: 2.5rem;
+    background: rgba(0,255,247,0.03);
+    border: 1px solid rgba(0,255,247,0.1);
+    border-radius: 20px;
+    text-align: center;
+    transition: all 0.4s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .biolum-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 1px;
+    background: radial-gradient(ellipse, rgba(0,255,247,0.5), transparent);
+  }
+  .biolum-card:hover {
+    background: rgba(0,255,247,0.07);
+    border-color: rgba(0,255,247,0.3);
+    transform: translateY(-5px);
+    box-shadow: 0 0 60px rgba(0,255,247,0.1), 0 20px 40px rgba(0,0,0,0.3);
+  }
+  .biolum-icon {
+    font-size: 3rem;
+    display: block;
+    margin-bottom: 1.2rem;
+    animation: glowPulse 3s ease-in-out infinite;
+    filter: drop-shadow(0 0 15px rgba(0,255,247,0.6));
+  }
+  .biolum-card:nth-child(2) .biolum-icon { animation-delay: -1s; }
+  .biolum-card:nth-child(3) .biolum-icon { animation-delay: -2s; }
+  @keyframes glowPulse {
+    0%, 100% { filter: drop-shadow(0 0 10px rgba(0,255,247,0.5)); }
+    50% { filter: drop-shadow(0 0 30px rgba(0,255,247,0.9)); }
+  }
+  .biolum-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    color: white;
+    margin-bottom: 0.8rem;
+  }
+  .biolum-card p {
+    font-size: 0.85rem;
+    color: rgba(208,247,252,0.55);
+    line-height: 1.7;
+  }
+
+  /* INTERACTIVE ECHO LOCATOR */
+  .echo-canvas-wrap {
+    max-width: 700px;
+    margin: 4rem auto 0;
+    position: relative;
+  }
+  #echoCanvas {
+    width: 100%;
+    height: 300px;
+    border-radius: 20px;
+    border: 1px solid rgba(29,224,240,0.15);
+    cursor: crosshair;
+    display: block;
+    background: #020b18;
+  }
+  .echo-hint {
+    text-align: center;
+    font-size: 0.8rem;
+    color: rgba(29,224,240,0.5);
+    letter-spacing: 0.1em;
+    margin-top: 0.8rem;
+  }
+
+  /* CTA SECTION */
+  .cta-section {
+    padding: 8rem 2rem;
+    background: linear-gradient(180deg, #020c1a, #020b18);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px; height: 400px;
+    background: radial-gradient(ellipse, rgba(13,155,181,0.15), transparent 70%);
+    pointer-events: none;
+  }
+  .cta-content {
+    position: relative;
+    z-index: 2;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .cta-content h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 4rem);
+    font-weight: 900;
+    color: white;
+    line-height: 1.15;
+    margin-bottom: 1.5rem;
+  }
+  .cta-content p {
+    font-size: 1rem;
+    color: rgba(208,247,252,0.65);
+    margin-bottom: 2.5rem;
+    line-height: 1.8;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--ocean-deep);
+    padding: 3rem 2rem;
+    border-top: 1px solid rgba(29,224,240,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: white;
+    font-weight: 700;
+  }
+  .footer-logo span { color: var(--ocean-cyan); }
+  footer p {
+    font-size: 0.8rem;
+    color: rgba(208,247,252,0.35);
+  }
+  .footer-links {
+    display: flex;
+    gap: 2rem;
+  }
+  .footer-links a {
+    font-size: 0.8rem;
+    color: rgba(208,247,252,0.45);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--ocean-cyan); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* REVEAL ON SCROLL */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* TOOLTIP */
+  .tooltip {
+    position: fixed;
+    background: rgba(2,11,24,0.9);
+    border: 1px solid rgba(29,224,240,0.3);
+    color: var(--ocean-foam);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    pointer-events: none;
+    z-index: 200;
+    display: none;
+    backdrop-filter: blur(10px);
+  }
+
+  /* HERO VIDEO BACKGROUND */
+  .hero-video-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .hero-video-wrap iframe {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 177.78vh;
+    min-width: 100%;
+    height: 56.25vw;
+    min-height: 100%;
+    pointer-events: none;
+  }
+  .hero-video-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(2,11,24,0.45) 0%,
+      rgba(2,11,24,0.3) 40%,
+      rgba(2,11,24,0.7) 100%
+    );
+    z-index: 1;
+  }
+
+  /* VIDEO SECTION */
+  .video-section {
+    padding: 8rem 2rem;
+    background: linear-gradient(180deg, #041e35, #06325a);
+    position: relative;
+    overflow: hidden;
+  }
+  .video-section::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(29,224,240,0.3), transparent);
+  }
+  .video-section-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .video-header {
+    margin-bottom: 3rem;
+  }
+  .video-subtext {
+    color: rgba(208,247,252,0.6);
+    font-size: 0.95rem;
+    line-height: 1.8;
+    margin-top: 1rem;
+    max-width: 560px;
+  }
+
+  /* FEATURED VIDEO FRAME */
+  .featured-video-wrap {
+    margin-bottom: 2rem;
+  }
+  .featured-video-frame {
+    position: relative;
+    border-radius: 20px;
+    overflow: hidden;
+    border: 1px solid rgba(29,224,240,0.2);
+    box-shadow: 0 40px 100px rgba(0,0,0,0.5), 0 0 60px rgba(13,155,181,0.15);
+    aspect-ratio: 16/9;
+    background: #020b18;
+    transition: box-shadow 0.4s;
+  }
+  .featured-video-frame:hover {
+    box-shadow: 0 40px 120px rgba(0,0,0,0.6), 0 0 80px rgba(29,224,240,0.2);
+  }
+  .featured-video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 20px;
+  }
+  .video-frame-deco {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-color: var(--ocean-cyan);
+    border-style: solid;
+    z-index: 5;
+    opacity: 0.7;
+  }
+  .video-frame-deco.top-left    { top: 12px; left: 12px;  border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+  .video-frame-deco.top-right   { top: 12px; right: 12px; border-width: 2px 2px 0 0; border-radius: 0 4px 0 0; }
+  .video-frame-deco.bottom-left { bottom: 12px; left: 12px;  border-width: 0 0 2px 2px; border-radius: 0 0 0 4px; }
+  .video-frame-deco.bottom-right{ bottom: 12px; right: 12px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+  .featured-video-label {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    padding: 0 0.5rem;
+    font-size: 0.85rem;
+    color: rgba(208,247,252,0.65);
+    letter-spacing: 0.03em;
+  }
+  .live-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--ocean-cyan);
+    box-shadow: 0 0 10px var(--ocean-cyan);
+    animation: livePulse 1.5s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  /* VIDEO PLAYLIST */
+  .video-playlist {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+  .video-thumb {
+    background: rgba(2,11,24,0.6);
+    border: 1px solid rgba(29,224,240,0.1);
+    border-radius: 16px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: all 0.35s;
+    display: flex;
+    flex-direction: column;
+  }
+  .video-thumb:hover, .video-thumb.active {
+    border-color: rgba(29,224,240,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(29,224,240,0.1);
+  }
+  .video-thumb.active { border-color: var(--ocean-cyan); }
+  .thumb-img {
+    position: relative;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .thumb-emoji { font-size: 3rem; filter: drop-shadow(0 0 10px rgba(29,224,240,0.5)); }
+  .thumb-play {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(2,11,24,0.55);
+    font-size: 1.5rem;
+    color: white;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .video-thumb:hover .thumb-play { opacity: 1; }
+  .video-thumb.active .thumb-play { opacity: 1; background: rgba(29,224,240,0.25); color: var(--ocean-cyan); }
+  .thumb-info { padding: 0.8rem 1rem; }
+  .thumb-title {
+    font-size: 0.9rem;
+    color: white;
+    font-weight: 500;
+    margin-bottom: 0.2rem;
+  }
+  .thumb-sub { font-size: 0.75rem; color: rgba(208,247,252,0.45); }
+
+  /* PHOTO CARDS (gambar nyata bawah video) */
+  .photo-card {
+    background: rgba(2,11,24,0.6);
+    border: 1px solid rgba(29,224,240,0.12);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.35s, border-color 0.35s, box-shadow 0.35s;
+  }
+  .photo-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(29,224,240,0.35);
+    box-shadow: 0 16px 50px rgba(0,0,0,0.4), 0 0 30px rgba(29,224,240,0.08);
+  }
+  .photo-img-wrap {
+    position: relative;
+    height: 140px;
+    overflow: hidden;
+  }
+  .photo-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+    filter: saturate(1.1) brightness(0.85);
+  }
+  .photo-card:hover .photo-img-wrap img {
+    transform: scale(1.08);
+    filter: saturate(1.3) brightness(0.95);
+  }
+  .photo-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 40%, rgba(2,11,24,0.65) 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 0.7rem;
+  }
+  .photo-tag {
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ocean-cyan);
+    background: rgba(2,11,24,0.6);
+    border: 1px solid rgba(29,224,240,0.25);
+    padding: 0.2rem 0.6rem;
+    border-radius: 20px;
+    backdrop-filter: blur(4px);
+  }
+
+
+  .video-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(2,11,24,0.92);
+    backdrop-filter: blur(16px);
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .video-modal.open {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .modal-inner {
+    position: relative;
+    width: 90%;
+    max-width: 960px;
+    animation: modalScale 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes modalScale {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-close {
+    position: absolute;
+    top: -2.5rem; right: 0;
+    background: none;
+    border: 1px solid rgba(29,224,240,0.3);
+    color: var(--ocean-cyan);
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 10;
+  }
+  .modal-close:hover { background: rgba(29,224,240,0.15); }
+  .modal-video-wrap {
+    position: relative;
+    aspect-ratio: 16/9;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(29,224,240,0.2);
+    box-shadow: 0 0 80px rgba(29,224,240,0.15);
+    background: #020b18;
+  }
+  .modal-video-wrap iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .modal-title {
+    text-align: center;
+    color: rgba(208,247,252,0.6);
+    font-size: 0.85rem;
+    margin-top: 1rem;
+    letter-spacing: 0.05em;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem; }
+    .nav-links, .nav-cta { display: none; }
+    .depth-wrapper { grid-template-columns: 1fr; gap: 2rem; }
+    .biolum-grid { grid-template-columns: 1fr; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .video-playlist { grid-template-columns: 1fr 1fr; }
+    .hero-video-wrap iframe { width: 300%; transform: translate(-33%, -50%); }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- TOOLTIP -->
+<div class="tooltip" id="tooltip"></div>
+
+<!-- BUBBLES -->
+<div class="bubble-container" id="bubbles"></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Deep<span>Lagoon</span></a>
+  <ul class="nav-links">
+    <li><a href="#video">Video</a></li>
+    <li><a href="#species">Spesies</a></li>
+    <li><a href="#kedalaman">Kedalaman</a></li>
+    <li><a href="#kuis">Kuis</a></li>
+    <li><a href="#biolum">Bioluminesensi</a></li>
+  </ul>
+  <a href="#kuis" class="nav-cta">Mulai Jelajah</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <!-- VIDEO BACKGROUND HERO -->
+  <div class="hero-video-wrap">
+    <iframe
+      id="heroVideo"
+      src="https://www.youtube.com/embed/UKoNkrlCEiY?autoplay=1&mute=1&loop=1&playlist=UKoNkrlCEiY&controls=0&showinfo=0&rel=0&modestbranding=1&playsinline=1&start=10"
+      frameborder="0"
+      allow="autoplay; encrypted-media"
+      allowfullscreen
+      title="Ocean background video"
+    ></iframe>
+    <div class="hero-video-overlay"></div>
+  </div>
+  <div class="ocean-bg"></div>
+  <div class="light-rays"></div>
+  <div class="water-surface"></div>
+  <div class="water-surface water-surface-2"></div>
+
+  <!-- 3D FISH SCHOOL -->
+  <div class="fish-3d-scene" id="fishScene"></div>
+
+  <!-- JELLYFISH -->
+  <div class="jelly" style="left: 8%; top: 25%; animation-duration: 6s;">
+    <div class="jelly-bell">
+      <div class="jelly-tentacle" style="left:10px; height:50px; animation-delay:0s;"></div>
+      <div class="jelly-tentacle" style="left:22px; height:70px; animation-delay:0.3s;"></div>
+      <div class="jelly-tentacle" style="left:35px; height:55px; animation-delay:0.6s;"></div>
+      <div class="jelly-tentacle" style="left:47px; height:65px; animation-delay:0.9s;"></div>
+    </div>
+  </div>
+  <div class="jelly" style="right: 10%; top: 40%; animation-duration: 8s; animation-delay: -3s;">
+    <div class="jelly-bell" style="width:40px; height:26px;">
+      <div class="jelly-tentacle" style="left:6px; height:40px;"></div>
+      <div class="jelly-tentacle" style="left:18px; height:55px; animation-delay:0.5s;"></div>
+      <div class="jelly-tentacle" style="left:30px; height:45px; animation-delay:1s;"></div>
+    </div>
+  </div>
+
+  <div class="hero-content">
+    <span class="hero-eyebrow">Jelajahi Samudra Bumi</span>
+    <h1 class="hero-title">Rahasia<br><span>Kedalaman Laut</span><br>Menanti</h1>
+    <p class="hero-subtitle">Selami dunia bawah laut yang belum pernah dijelajahi.<br>Temukan ribuan spesies, bioluminesensi ajaib, dan ekosistem tersembunyi.</p>
+    <div class="hero-cta">
+      <a href="#species" class="btn-primary">Jelajahi Sekarang</a>
+      <a href="#kuis" class="btn-outline">Uji Pengetahuanmu</a>
+    </div>
+  </div>
+
+  <!-- Wave SVG -->
+  <svg class="wave-svg" viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg">
+    <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#020b18" opacity="0.8"/>
+    <path d="M0,50 C400,10 1040,70 1440,30 L1440,80 L0,80 Z" fill="#041e35"/>
+  </svg>
+
+  <div class="scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-dot"></div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-card reveal">
+      <span class="stat-number" data-count="71">0</span>
+      <span class="stat-label">% Permukaan Bumi adalah Lautan</span>
+    </div>
+    <div class="stat-card reveal reveal-delay-1">
+      <span class="stat-number" data-count="228">0</span>
+      <span class="stat-label">Ribu Spesies Laut Teridentifikasi</span>
+    </div>
+    <div class="stat-card reveal reveal-delay-2">
+      <span class="stat-number" data-count="11">0</span>
+      <span class="stat-label">Kilometer Kedalaman Palung Mariana</span>
+    </div>
+    <div class="stat-card reveal reveal-delay-3">
+      <span class="stat-number" data-count="95">0</span>
+      <span class="stat-label">% Lautan Belum Dijelajahi</span>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO SHOWCASE SECTION -->
+<section class="video-section" id="video">
+  <div class="video-section-inner">
+    <div class="video-header reveal">
+      <span class="section-eyebrow">Sinema Samudra</span>
+      <h2 class="section-title">Lihat dengan <span style="color:var(--ocean-cyan);font-style:italic;">Mata Sendiri</span></h2>
+      <p class="video-subtext">Saksikan keajaiban bawah laut dalam video dokumenter menakjubkan dari berbagai penjuru samudra dunia.</p>
+    </div>
+    <div class="featured-video-wrap reveal">
+      <div class="featured-video-frame">
+        <iframe
+          id="featuredIframe"
+          src="fishocean.mp4"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          title="Featured ocean video"
+        ></iframe>
+        <div class="video-frame-deco top-left"></div>
+        <div class="video-frame-deco top-right"></div>
+        <div class="video-frame-deco bottom-left"></div>
+        <div class="video-frame-deco bottom-right"></div>
+      </div>
+      <div class="featured-video-label">
+        <span class="live-dot"></span>
+        <span id="featuredTitle">Kehidupan Terumbu Karang — Great Barrier Reef</span>
+      </div>
+    </div>
+    <div class="video-playlist reveal">
+      <div class="photo-card">
+        <div class="photo-img-wrap">
+          <img src="terumbukarang.jpg" alt="Kehidupan Terumbu Karang" loading="lazy">
+          <div class="photo-overlay">
+            <span class="photo-tag">Ekosistem</span>
+          </div>
+        </div>
+        <div class="thumb-info">
+          <div class="thumb-title">Terumbu Karang</div>
+          <div class="thumb-sub">Great Barrier Reef, Australia</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="photo-img-wrap">
+          <img src="deeppacifik.jpg" alt="Zona Kedalaman Laut" loading="lazy">
+          <div class="photo-overlay">
+            <span class="photo-tag">Abyssal</span>
+          </div>
+        </div>
+        <div class="thumb-info">
+          <div class="thumb-title">Zona Kedalaman</div>
+          <div class="thumb-sub">Samudra Pasifik, 1000m+</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="photo-img-wrap">
+          <img src="pausbiru.jpg" alt="Paus Biru" loading="lazy">
+          <div class="photo-overlay">
+            <span class="photo-tag">Mamalia</span>
+          </div>
+        </div>
+        <div class="thumb-info">
+          <div class="thumb-title">Paus Biru</div>
+          <div class="thumb-sub">Samudra Hindia</div>
+        </div>
+      </div>
+
+      <div class="photo-card">
+        <div class="photo-img-wrap">
+          <img src="bioluminesensi.jpg" alt="Bioluminesensi Laut" loading="lazy">
+          <div class="photo-overlay">
+            <span class="photo-tag">Fenomena</span>
+          </div>
+        </div>
+        <div class="thumb-info">
+          <div class="thumb-title">Bioluminesensi</div>
+          <div class="thumb-sub">Cahaya Ajaib Lautan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal" id="videoModal" onclick="closeModal(event)">
+  <div class="modal-inner">
+    <button class="modal-close" onclick="closeVideoModal()">✕</button>
+    <div class="modal-video-wrap">
+      <iframe id="modalIframe" src="" frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen title="Modal video">
+      </iframe>
+    </div>
+    <div class="modal-title" id="modalTitle"></div>
+  </div>
+</div>
+
+<!-- SPECIES EXPLORER -->
+<section class="explorer-section" id="species">
+  <div class="explorer-header reveal">
+    <span class="section-eyebrow">Penghuni Bawah Laut</span>
+    <h2 class="section-title">Spesies Lautan<br>yang Menakjubkan</h2>
+  </div>
+  <div class="species-grid">
+    <div class="species-card reveal" data-info="Ikan clownfish hidup di anemon laut. Mereka memiliki lapisan lendir pelindung!">
+      <div class="species-visual" style="background: linear-gradient(135deg, #ff6b35, #f7931e);">
+        <div class="species-bg" style="background: radial-gradient(circle, rgba(255,107,53,0.4), transparent);"></div>
+        <span class="species-emoji">🐠</span>
+      </div>
+      <span class="species-badge badge-common">Umum</span>
+      <div class="species-info">
+        <div class="species-name">Clownfish</div>
+        <div class="species-latin">Amphiprioninae</div>
+        <div class="species-desc">Ikan ikonik penghuni anemon laut, terkenal dengan pola oranye dan putih yang indah.</div>
+        <div class="species-depth">
+          <span>10m</span>
+          <div class="depth-bar"><div class="depth-fill" style="width: 10%;"></div></div>
+          <span>Dangkal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="species-card reveal reveal-delay-1" data-info="Ikan pari manta adalah filter feeder terbesar di lautan, memakan plankton dan zooplankton.">
+      <div class="species-visual" style="background: linear-gradient(135deg, #1a3a5c, #0d6b94);">
+        <div class="species-bg" style="background: radial-gradient(circle, rgba(13,107,148,0.4), transparent);"></div>
+        <span class="species-emoji">🦈</span>
+      </div>
+      <span class="species-badge badge-endangered">Terancam</span>
+      <div class="species-info">
+        <div class="species-name">Pari Manta</div>
+        <div class="species-latin">Manta birostris</div>
+        <div class="species-desc">Raksasa anggun lautan dengan lebar sayap hingga 7 meter, meluncur elegan di arus samudra.</div>
+        <div class="species-depth">
+          <span>40m</span>
+          <div class="depth-bar"><div class="depth-fill" style="width: 30%;"></div></div>
+          <span>Sedang</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="species-card reveal reveal-delay-2" data-info="Gurita memiliki tiga jantung, darah biru, dan bisa berubah warna dalam milidetik!">
+      <div class="species-visual" style="background: linear-gradient(135deg, #4a1060, #8b2fc9);">
+        <div class="species-bg" style="background: radial-gradient(circle, rgba(139,47,201,0.4), transparent);"></div>
+        <span class="species-emoji">🐙</span>
+      </div>
+      <span class="species-badge badge-common">Umum</span>
+      <div class="species-info">
+        <div class="species-name">Gurita Raksasa</div>
+        <div class="species-latin">Octopus vulgaris</div>
+        <div class="species-desc">Master penyamaran dengan kecerdasan setara primata dan kemampuan memecahkan masalah.</div>
+        <div class="species-depth">
+          <span>200m</span>
+          <div class="depth-bar"><div class="depth-fill" style="width: 55%;"></div></div>
+          <span>Dalam</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="species-card reveal reveal-delay-3" data-info="Anglerfish betina membawa lentera bioluminesensi di kepalanya untuk menarik mangsa di kegelapan.">
+      <div class="species-visual" style="background: linear-gradient(135deg, #020b18, #0a2540);">
+        <div class="species-bg" style="background: radial-gradient(circle, rgba(0,255,247,0.2), transparent);"></div>
+        <span class="species-emoji">🎣</span>
+      </div>
+      <span class="species-badge badge-rare">Langka</span>
+      <div class="species-info">
+        <div class="species-name">Anglerfish</div>
+        <div class="species-latin">Lophiiformes</div>
+        <div class="species-desc">Predator zona mesopelagik dengan "lampu" bioluminesensi unik yang memancing mangsa ke dalam gelapnya samudra.</div>
+        <div class="species-depth">
+          <span>1.000m</span>
+          <div class="depth-bar"><div class="depth-fill" style="width: 85%;"></div></div>
+          <span>Sangat Dalam</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="species-card reveal" data-info="Ubur-ubur adalah hewan tanpa otak, jantung, dan tulang yang telah ada sejak 500 juta tahun lalu!">
+      <div class="species-visual" style="background: linear-gradient(135deg, #0a3060, #1565c0);">
+        <div class="species-bg" style="background: radial-gradient(circle, rgba(21,101,192,0.4), transparent);"></div>
+        <span class="species-emoji">🪼</span>
+      </div>
+      <span class="species-badge badge-common">Umum</span>
+      <div class="species-info">
+        <div class="species-name">Ubur-Ubur</div>
+        <div class="species-latin">Medusozoa</div>
+        <div class="species-desc">Makhluk transparan dengan 95% komposisi air, telah menghuni lautan selama lebih dari setengah miliar tahun.</div>
+        <div class="species-depth">
+          <span>50m</span>
+          <div class="depth-bar"><div class="depth-fill" style="width: 25%;"></div></div>
+          <span>Dangkal</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="species-card reveal reveal-delay-1" data-info="Cumi raksasa dapat tumbuh hingga 13 meter dan satu-satunya pemangsa alaminya adalah paus sperma.">
+      <div class="species-visual" style="background: linear-gradient(135deg, #1a0530, #3d1060);">
+        <div class="species-bg" style="background: radial-gradient(circle, rgba(61,16,96,0.5), transparent);"></div>
+        <span class="species-emoji">🦑</span>
+      </div>
+      <span class="species-badge badge-rare">Langka</span>
+      <div class="species-info">
+        <div class="species-name">Cumi Raksasa</div>
+        <div class="species-latin">Architeuthis dux</div>
+        <div class="species-desc">Legenda nyata lautan dengan mata terbesar di dunia hewan, penghuni kegelapan samudra terdalam.</div>
+        <div class="species-depth">
+          <span>600m</span>
+          <div class="depth-bar"><div class="depth-fill" style="width: 70%;"></div></div>
+          <span>Abyssal</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEPTH EXPLORER -->
+<section class="depth-section" id="kedalaman">
+  <div class="depth-wrapper">
+    <div class="depth-controls">
+      <span class="section-eyebrow reveal">Zona Kedalaman</span>
+      <h2 class="section-title reveal">Telusuri Lapisan<br>Samudra</h2>
+      <p class="reveal">Setiap 10 meter kedalaman menambah tekanan 1 atmosfer. Geser slider untuk menjelajahi zona kehidupan yang berbeda di bawah permukaan laut.</p>
+      <div class="depth-slider-wrap reveal">
+        <label>Kedalaman: <span class="depth-value" id="depthVal">0m</span></label>
+        <input type="range" id="depthSlider" min="0" max="100" value="0" oninput="updateDepth(this.value)">
+      </div>
+      <div id="depthInfo" class="reveal" style="padding: 1.5rem; background: rgba(29,224,240,0.05); border: 1px solid rgba(29,224,240,0.1); border-radius: 14px;">
+        <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--ocean-cyan); margin-bottom:0.5rem;">Zona Eufotik (0–200m)</div>
+        <div style="font-size:0.9rem; color:rgba(208,247,252,0.7); line-height:1.7;">Cahaya matahari menembus zona ini, mendukung fotosintesis dan kehidupan yang paling beragam. Rumah bagi terumbu karang, ikan berwarna-warni, dan mamalia laut.</div>
+      </div>
+    </div>
+    <div class="depth-ocean-visual reveal" id="depthVisual">
+      <div class="depth-level-marker" style="top: 2%;">— Permukaan (0m)</div>
+      <div class="depth-level-marker" style="top: 20%;">— Zona Senja (200m)</div>
+      <div class="depth-level-marker" style="top: 45%;">— Zona Tengah Malam (1000m)</div>
+      <div class="depth-level-marker" style="top: 70%;">— Zona Abyssal (4000m)</div>
+      <div class="depth-level-marker" style="top: 90%;">— Palung (6000m+)</div>
+
+      <div class="ocean-creature" style="top: 5%; left: 30%; animation-duration: 4s;" id="c1">🐠</div>
+      <div class="ocean-creature" style="top: 12%; left: 60%; animation-duration: 5s; animation-delay:-1s;" id="c2">🐋</div>
+      <div class="ocean-creature" style="top: 30%; left: 40%; animation-duration: 6s; animation-delay:-2s;" id="c3">🦑</div>
+      <div class="ocean-creature" style="top: 50%; left: 20%; animation-duration: 7s; animation-delay:-3s;" id="c4">🎣</div>
+      <div class="ocean-creature" style="top: 75%; left: 55%; animation-duration: 8s; animation-delay:-1s;" id="c5">🦐</div>
+      <div class="depth-pointer" id="depthPointer" style="top: 0%;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMIFICATION QUIZ -->
+<section class="game-section" id="kuis">
+  <div class="game-header">
+    <span class="section-eyebrow reveal">Uji Pengetahuanmu</span>
+    <h2 class="section-title reveal">Kuis <span style="color:var(--ocean-cyan); font-style:italic;">Samudra</span></h2>
+    <p class="reveal" style="color:rgba(208,247,252,0.6); margin-top:1rem; line-height:1.8;">Seberapa dalam pengetahuanmu tentang lautan? Jawab pertanyaan dan kumpulkan poin eksplorasi!</p>
+  </div>
+  <div class="game-wrapper reveal">
+    <div class="quiz-card" id="quizCard">
+      <div class="quiz-progress">
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quizProgress" style="width:0%;"></div>
+        </div>
+        <div class="quiz-score">⭐ <span id="scoreDisplay">0</span> poin</div>
+      </div>
+      <div class="quiz-q" id="quizQuestion">Loading...</div>
+      <div class="quiz-options" id="quizOptions"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="quiz-next" id="quizNext" onclick="nextQuestion()">Pertanyaan Berikutnya →</button>
+      <div class="achievement" id="achievementBadge" style="display:none;">
+        <span class="achievement-icon">🏆</span>
+        <div class="achievement-info">
+          <span>Pencapaian Terbuka</span>
+          <strong id="achievementText">Explorer Samudra</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BIOLUMINESCENCE -->
+<section class="biolum-section" id="biolum">
+  <div class="biolum-title-wrap">
+    <span class="section-eyebrow reveal">Keajaiban Alam</span>
+    <h2 class="section-title reveal">Cahaya dari <span style="color:var(--biolum); font-style:italic;">Kegelapan</span></h2>
+    <p class="reveal" style="color:rgba(208,247,252,0.5); margin-top:1rem; max-width:500px; margin-left:auto; margin-right:auto; line-height:1.8;">Bioluminesensi adalah fenomena cahaya biologis yang ditemukan pada 76% makhluk laut dalam.</p>
+  </div>
+
+  <div class="biolum-grid">
+    <div class="biolum-card reveal">
+      <span class="biolum-icon">🔬</span>
+      <h3>Luciferin-Luciferase</h3>
+      <p>Reaksi kimia antara protein luciferin dan enzim luciferase menghasilkan cahaya tanpa panas — cahaya "dingin" yang menakjubkan.</p>
+    </div>
+    <div class="biolum-card reveal reveal-delay-1">
+      <span class="biolum-icon">🌊</span>
+      <h3>Komunikasi Laut</h3>
+      <p>Makhluk bioluminesensi menggunakan cahaya untuk menarik pasangan, memperingatkan predator, atau menipu mangsa di kegelapan total.</p>
+    </div>
+    <div class="biolum-card reveal reveal-delay-2">
+      <span class="biolum-icon">💊</span>
+      <h3>Medis & Ilmiah</h3>
+      <p>Protein bioluminesensi digunakan dalam riset kanker, pencitraan seluler, dan pengembangan antibiotik baru.</p>
+    </div>
+  </div>
+
+  <!-- INTERACTIVE ECHO CANVAS -->
+  <div class="echo-canvas-wrap reveal">
+    <canvas id="echoCanvas"></canvas>
+    <p class="echo-hint">✦ Klik di mana saja untuk menciptakan gelombang sonar ✦</p>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-glow"></div>
+  <div class="cta-content">
+    <h2 class="reveal">Siap Menyelami<br><em style="color:var(--ocean-cyan);">Dunia Baru</em>?</h2>
+    <p class="reveal">Bergabunglah dengan 50.000+ penjelajah yang telah menemukan keajaiban lautan bersama DeepLagoon. Setiap hari, misteri baru menanti.</p>
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;" class="reveal">
+      <a href="#" class="btn-primary">Daftar Gratis</a>
+      <a href="#species" class="btn-outline">Lihat Spesies</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Deep<span>Blue</span></div>
+  <p>© 2026 DeepLagoon. Menjaga Lautan untuk Generasi Mendatang.</p>
+  <div class="footer-links">
+    <a href="#">Tentang</a>
+    <a href="#">Privasi</a>
+    <a href="#">Kontak</a>
+  </div>
+</footer>
+
+<script>
+// ======= CURSOR =======
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX; mouseY = e.clientY;
+  cursor.style.left = mouseX + 'px';
+  cursor.style.top = mouseY + 'px';
+});
+function animRing() {
+  ringX += (mouseX - ringX) * 0.12;
+  ringY += (mouseY - ringY) * 0.12;
+  cursorRing.style.left = ringX + 'px';
+  cursorRing.style.top = ringY + 'px';
+  requestAnimationFrame(animRing);
+}
+animRing();
+
+// ======= QUIZ CARD GLOW =======
+const quizCard = document.getElementById('quizCard');
+quizCard.addEventListener('mousemove', e => {
+  const r = quizCard.getBoundingClientRect();
+  const x = ((e.clientX - r.left) / r.width * 100).toFixed(1);
+  const y = ((e.clientY - r.top) / r.height * 100).toFixed(1);
+  quizCard.style.setProperty('--mx', x + '%');
+  quizCard.style.setProperty('--my', y + '%');
+});
+
+// ======= BUBBLES =======
+function createBubble() {
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const size = Math.random() * 30 + 5;
+  b.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${Math.random()*100}%;
+    --drift:${(Math.random()-0.5)*100}px;
+    --final-scale:${0.5+Math.random()};
+    animation-duration:${8+Math.random()*15}s;
+    animation-delay:${-Math.random()*10}s;
+  `;
+  document.getElementById('bubbles').appendChild(b);
+}
+for(let i=0;i<25;i++) createBubble();
+
+// ======= 3D FISH =======
+const fishColors = ['#1de0f0','#82e8f5','#0d9bb5','#5bf5e0','#ffffff'];
+function spawnFish() {
+  const scene = document.getElementById('fishScene');
+  const f = document.createElement('div');
+  f.className = 'fish-3d';
+  const y = Math.random()*80+10;
+  const z = (Math.random()-0.5)*200;
+  const dur = 8+Math.random()*12;
+  const size = 0.5+Math.random();
+  const color = fishColors[Math.floor(Math.random()*fishColors.length)];
+  f.style.cssText = `top:${y}%; --yDrift:${(Math.random()-0.5)*60}px; --zDrift:${z}px; animation-duration:${dur}s; animation-delay:${-Math.random()*dur}s; transform:scale(${size});`;
+  const body = document.createElement('div');
+  body.className = 'fish-body';
+  body.style.background = `linear-gradient(135deg, ${color}, rgba(29,224,240,0.5))`;
+  f.appendChild(body);
+  scene.appendChild(f);
+  setTimeout(()=>{ f.remove(); spawnFish(); }, dur*1000);
+}
+for(let i=0;i<8;i++) spawnFish();
+
+// ======= NAV SCROLL =======
+window.addEventListener('scroll', ()=>{
+  const nav = document.getElementById('navbar');
+  nav.classList.toggle('scrolled', window.scrollY > 80);
+});
+
+// ======= SCROLL REVEAL =======
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.15 });
+reveals.forEach(r=>observer.observe(r));
+
+// ======= STAT COUNTER ANIMATION =======
+const statNums = document.querySelectorAll('.stat-number[data-count]');
+const statObserver = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting && !e.target.dataset.done) {
+      e.target.dataset.done = 1;
+      const target = +e.target.dataset.count;
+      let curr = 0;
+      const step = target/80;
+      const t = setInterval(()=>{
+        curr = Math.min(curr+step, target);
+        e.target.textContent = Math.floor(curr);
+        if(curr>=target) clearInterval(t);
+      }, 16);
+    }
+  });
+}, {threshold:0.5});
+statNums.forEach(s=>statObserver.observe(s));
+
+// ======= DEPTH EXPLORER =======
+const depthZones = [
+  { max:15, label:'Zona Eufotik (0–200m)', desc:'Cahaya matahari menembus zona ini, mendukung fotosintesis. Rumah bagi terumbu karang, ikan berwarna-warni, dan mamalia laut.' },
+  { max:35, label:'Zona Senja / Mesopelagik (200–1000m)', desc:'Cahaya memudar di sini. Banyak makhluk bermigrasi vertikal tiap hari. Cumi-cumi dan ikan lentera hidup di zona ini.' },
+  { max:60, label:'Zona Tengah Malam (1000–4000m)', desc:'Kegelapan total. Tekanan ekstrem. Bioluminesensi menjadi satu-satunya cahaya. Anglerfish dan cumi raksasa menghantui zone ini.' },
+  { max:80, label:'Zona Abyssal (4000–6000m)', desc:'Suhu mendekati 0°C, tekanan 600x atmosfer permukaan. Makhluk luar biasa seperti udang albino dan ikan viper menghuni kedalaman ini.' },
+  { max:100, label:'Zona Hadal — Palung Mariana (6000m+)', desc:'Tempat paling dalam di bumi. Bahkan di sini, ilmuwan menemukan kehidupan: amuba raksasa, udang laut dalam, dan bakteri ekstremofil.' }
+];
+function updateDepth(val) {
+  const depth = Math.round(val * 110);
+  document.getElementById('depthVal').textContent = depth.toLocaleString() + 'm';
+  document.getElementById('depthPointer').style.top = val + '%';
+  const zone = depthZones.find(z=>val<=z.max) || depthZones[depthZones.length-1];
+  const info = document.getElementById('depthInfo');
+  info.innerHTML = `<div style="font-size:0.8rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--ocean-cyan);margin-bottom:0.5rem;">${zone.label}</div><div style="font-size:0.9rem;color:rgba(208,247,252,0.7);line-height:1.7;">${zone.desc}</div>`;
+  const opacity = Math.min(0.08 + val*0.009, 0.9);
+  document.getElementById('depthVisual').style.filter = `brightness(${1-val*0.006})`;
+}
+
+// ======= QUIZ =======
+const questions = [
+  { q:'Berapa persen lautan di Bumi yang belum pernah dijelajahi manusia?', opts:['25%','50%','80%','95%'], ans:3, fact:'Benar! Sekitar 95% samudra Bumi masih belum terpetakan dan tidak dijelajahi — lebih banyak yang kita ketahui tentang Bulan!' },
+  { q:'Makhluk laut apa yang memiliki tiga jantung dan darah biru?', opts:['Ubur-ubur','Gurita','Cumi Raksasa','Bintang Laut'], ans:1, fact:'Tepat! Gurita memiliki 3 jantung: 2 memompa darah ke insang, 1 ke tubuh. Darahnya biru karena mengandung hemosianin, bukan hemoglobin.' },
+  { q:'Terumbu karang menutupi berapa persen dasar laut?', opts:['0.1%','2%','10%','25%'], ans:0, fact:'Benar! Terumbu karang hanya mencakup kurang dari 0.1% dasar laut, namun menampung lebih dari 25% kehidupan laut!' },
+  { q:'Gelombang sonar paus bungkuk bisa terdengar sejauh berapa?', opts:['10 km','100 km','1.000 km','16.000 km'], ans:3, fact:'Luar biasa! Nyanyian paus bungkuk bisa terdengar hingga 16.000 km jauhnya di kondisi laut yang tepat — komunikasi jarak jauh alami terhebat di Bumi.' },
+  { q:'Apa yang membuat anglerfish betina unik di kedalaman laut?', opts:['Dapat terbang','Memiliki "lampu" bioluminesensi','Tidak perlu makan','Bernapas di darat'], ans:1, fact:'Benar! Anglerfish betina memiliki ilium — proyeksi kepala berisi bakteri bioluminesensi — yang berfungsi seperti lampu pancing untuk menarik mangsa.' },
+];
+let qIdx=0, score=0, answered=false;
+const achievements = ['🌊 Penyelam Pemula','🐠 Nelayan Lautan','🦈 Pengembara Samudra','🐙 Master Kedalaman','🏆 Legenda Lautan'];
+
+function loadQuestion() {
+  if(qIdx>=questions.length){ endQuiz(); return; }
+  answered=false;
+  const q=questions[qIdx];
+  document.getElementById('quizQuestion').textContent=q.q;
+  document.getElementById('quizProgress').style.width=(qIdx/questions.length*100)+'%';
+  document.getElementById('quizFeedback').className='quiz-feedback';
+  document.getElementById('quizNext').className='quiz-next';
+  document.getElementById('achievementBadge').style.display='none';
+  const opts=document.getElementById('quizOptions');
+  opts.innerHTML='';
+  q.opts.forEach((o,i)=>{
+    const btn=document.createElement('button');
+    btn.className='quiz-opt';
+    btn.textContent=o;
+    btn.onclick=()=>answer(i,btn);
+    opts.appendChild(btn);
+  });
+}
+
+function answer(i,btn) {
+  if(answered) return;
+  answered=true;
+  const q=questions[qIdx];
+  const opts=document.getElementById('quizOptions').querySelectorAll('.quiz-opt');
+  opts.forEach((b,j)=>{ b.classList.add('disabled'); if(j===q.ans) b.classList.add('correct'); });
+  const fb=document.getElementById('quizFeedback');
+  if(i===q.ans){
+    btn.classList.add('correct');
+    score+=10;
+    document.getElementById('scoreDisplay').textContent=score;
+    fb.textContent='✓ '+q.fact;
+    fb.className='quiz-feedback good show';
+    if(score%20===0&&score>0){
+      const ab=document.getElementById('achievementBadge');
+      ab.style.display='flex';
+      document.getElementById('achievementText').textContent=achievements[Math.min(Math.floor(score/20)-1,achievements.length-1)];
+    }
+  } else {
+    btn.classList.add('wrong');
+    fb.textContent='✗ '+q.fact;
+    fb.className='quiz-feedback bad show';
+  }
+  document.getElementById('quizNext').className='quiz-next show';
+}
+
+function nextQuestion() {
+  qIdx++;
+  loadQuestion();
+}
+
+function endQuiz() {
+  const card=document.getElementById('quizCard');
+  card.innerHTML=`
+    <div style="text-align:center; padding:2rem 1rem;">
+      <div style="font-size:5rem; margin-bottom:1rem;">🌊</div>
+      <h3 style="font-family:'Playfair Display',serif; font-size:2rem; color:white; margin-bottom:0.5rem;">Luar Biasa!</h3>
+      <p style="color:rgba(208,247,252,0.6); margin-bottom:1.5rem;">Kamu meraih <strong style="color:var(--ocean-cyan); font-size:1.5rem;">${score} poin</strong> dari ${questions.length*10} maksimal.</p>
+      <p style="color:rgba(208,247,252,0.6); margin-bottom:2rem; font-size:0.9rem;">${score>=40?'Kamu adalah penjelajah sejati lautan! 🏆':'Terus belajar tentang keajaiban lautan! 🐠'}</p>
+      <button class="btn-primary" onclick="restartQuiz()" style="cursor:pointer;">Coba Lagi</button>
+    </div>
+  `;
+}
+
+function restartQuiz() {
+  qIdx=0; score=0; answered=false;
+  location.reload();
+}
+
+loadQuestion();
+
+// ======= ECHO SONAR CANVAS =======
+const canvas = document.getElementById('echoCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = canvas.offsetWidth;
+canvas.height = 300;
+const waves = [];
+
+function drawCanvas() {
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#020b18';
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+  
+  // star-like particles
+  for(let i=0;i<60;i++){
+    const x=((i*137.5)%1)*(canvas.width);
+    const y=((i*97.3)%1)*(canvas.height);
+    ctx.beginPath();
+    ctx.arc(x,y,0.8,0,Math.PI*2);
+    ctx.fillStyle=`rgba(29,224,240,${0.1+0.1*(i%3)})`;
+    ctx.fill();
+  }
+
+  waves.forEach((w,i)=>{
+    w.r += 2.5;
+    w.alpha -= 0.012;
+    if(w.alpha<=0){ waves.splice(i,1); return; }
+    const grad=ctx.createRadialGradient(w.x,w.y,0,w.x,w.y,w.r);
+    grad.addColorStop(0,`rgba(29,224,240,0)`);
+    grad.addColorStop(0.8,`rgba(29,224,240,${w.alpha*0.5})`);
+    grad.addColorStop(1,`rgba(29,224,240,${w.alpha})`);
+    ctx.beginPath();
+    ctx.arc(w.x,w.y,w.r,0,Math.PI*2);
+    ctx.strokeStyle=`rgba(29,224,240,${w.alpha})`;
+    ctx.lineWidth=1.5;
+    ctx.stroke();
+    if(w.r>30){
+      ctx.beginPath();
+      ctx.arc(w.x,w.y,w.r*0.6,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(130,232,245,${w.alpha*0.4})`;
+      ctx.lineWidth=0.7;
+      ctx.stroke();
+    }
+  });
+
+  requestAnimationFrame(drawCanvas);
+}
+drawCanvas();
+
+canvas.addEventListener('click', e=>{
+  const r=canvas.getBoundingClientRect();
+  const x=e.clientX-r.left;
+  const y=e.clientY-r.top;
+  for(let i=0;i<3;i++){
+    waves.push({ x, y, r:i*15, alpha:0.9-i*0.15 });
+  }
+});
+
+// ======= VIDEO PLAYLIST SWITCHER =======
+function switchVideo(el, videoId, title) {
+  document.querySelectorAll('.video-thumb').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const iframe = document.getElementById('featuredIframe');
+  iframe.style.opacity = '0';
+  iframe.style.transition = 'opacity 0.3s';
+  setTimeout(() => {
+    iframe.src = `https://www.youtube.com/embed/${videoId}?mute=1&rel=0&modestbranding=1&controls=1&autoplay=1`;
+    document.getElementById('featuredTitle').textContent = title;
+    iframe.style.opacity = '1';
+  }, 300);
+}
+
+// ======= VIDEO MODAL =======
+function openVideoModal(videoId, title) {
+  const modal = document.getElementById('videoModal');
+  document.getElementById('modalIframe').src = `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`;
+  document.getElementById('modalTitle').textContent = title;
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeVideoModal() {
+  const modal = document.getElementById('videoModal');
+  modal.classList.remove('open');
+  document.getElementById('modalIframe').src = '';
+  document.body.style.overflow = '';
+}
+function closeModal(e) {
+  if (e.target === document.getElementById('videoModal')) closeVideoModal();
+}
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeVideoModal(); });
+
+
+const tooltip = document.getElementById('tooltip');
+document.querySelectorAll('.species-card').forEach(c=>{
+  c.addEventListener('mouseenter', e=>{
+    const info=c.dataset.info;
+    if(!info) return;
+    tooltip.textContent=info;
+    tooltip.style.display='block';
+  });
+  c.addEventListener('mousemove', e=>{
+    tooltip.style.left=(e.clientX+15)+'px';
+    tooltip.style.top=(e.clientY-10)+'px';
+  });
+  c.addEventListener('mouseleave', ()=>{ tooltip.style.display='none'; });
+});
+</script>
+</body>
+</html>
